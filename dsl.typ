@@ -147,8 +147,8 @@
 #let join-as-text(x, sep: theme.separator.items) = if type(x) == array { x.join(sep) } else { x }
 
 // `duration` as a (start, end) tuple of datetimes; either side may be `none`.
-//   (ym(2024, 12), none)                    -> "Dec 2024 — Present"
-//   (ym(2022, 1), ym(2024, 11))             -> "Jan 2022 — Nov 2024"
+//   (ymd(2024, 12), none)              -> "Dec 2024 — Present"
+//   (ymd(2022, 1), ymd(2024, 11))      -> "Jan 2022 — Nov 2024"
 // The strings are `theme.duration.*`. Plain strings still pass through, so
 // existing entries keep working.
 #let format-duration(span) = {
@@ -177,7 +177,7 @@
 }
 
 // Typst needs a complete date, so fill in the first day of the month.
-#let ym(year, month) = datetime(year: year, month: month, day: 1)
+#let ymd(year, month, day: 1) = datetime(year: year, month: month, day: day)
 
 // Section title + hairline rule.
 #let heading(title) = cv-block(
@@ -218,7 +218,7 @@
 )
 
 // One job / degree / position. Every field except `position` is optional.
-//   duration:     (ym(2024, 12), none)                         // "Dec 2024 — Present"
+//   duration:     (ymd(2024, 12), none)                         // "Dec 2024 — Present"
 //   achievements: ("shipped x", "wrote y", ("sub a", "sub b"))
 // Rows are stacked so a wrapped bullet keeps its hanging indent (wrapping a
 // list in a block with explicit `below` misplaces it — Typst quirk).
@@ -249,10 +249,14 @@
 #let experience(title: "Experience", ..entries) = section(title, ..entries)
 #let education(title: "Education", ..entries) = section(title, ..entries)
 
-// Labeled one-line entries: #skills(Languages: ("Rust", "Java"), Tools: "…")
-// Every named argument becomes "Label: items"; arrays and strings both work.
-#let skills(title: "Skills", ..categories) = section(title,
-  for (label, items) in categories.named() {
+// Labeled one-line rows. Two equivalent forms:
+//   #skills(Languages: ("Rust", "Java"), Tools: "…")        // identifier labels
+//   #skills(("Soft Skills", ("Mentoring", "Writing")))      // any label
+// A named argument or a (label, items) pair becomes one "Label: items" row;
+// arrays and strings both work. Named arguments come first, then pairs.
+#let skills(title: "Technical Skills", ..categories) = section(title, {
+  let rows = categories.named().pairs() + categories.pos()
+  for (label, items) in rows {
     cv-block(..theme.skills)[#bold(label): #join-as-text(items)]
-  },
-)
+  }
+})
