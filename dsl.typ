@@ -13,14 +13,15 @@
 //   theme.heading -> cv-block(..theme.heading, …)    (overrides the frame)
 //   theme.entry   -> cv-block(..theme.entry, …)
 //   theme.skills  -> cv-block(..theme.skills)…
-//   theme.grid    -> grid(..theme.grid, …)
+//   theme.grid.contact, theme.grid.entry-header -> spread into `grid(..)`
 //
-// The rest are plain lookups: sizes, weight, gap, rule, link, align,
-// separator, duration, labels.
+// The rest are plain lookups: sizes, gap, rule, link, align, separator,
+// duration.
 
 #let defaults = (
   indent: 0.5em,
   spacing: 0.5em,
+  gutter: 1em,
 )
 #let theme = (
   // ---- page format & paddings --------------------------------------
@@ -75,20 +76,31 @@
   // ---- gaps inside those blocks ------------------------------------
   gap: (
     heading: defaults.spacing, // space between title -> rule
-    entry: 0.75em,  // position line -> company -> bullets
+    entry: 0.75em,  // header row -> location -> bullets
   ),
 
-  // ---- two-column rows ---------------------------------------------
-  // Contact line and entry headers.
+  // ---- column layouts ----------------------------------------------
+  // Each group is spread straight into `grid(..)`.
   grid: (
-    columns: (1fr, auto),
-    align: (left + horizon, right + horizon),
+    // Page head line: location left, name centred, links right.
+    contact: (
+      columns: (1fr, auto, 1fr),
+      column-gutter: defaults.gutter,
+      align: (left + horizon, center + horizon, right + horizon),
+    ),
+    // Entry header row: position left, company centred, dates right.
+    entry-header: (
+      columns: (1fr, auto, 1fr),
+      column-gutter: defaults.gutter,
+      align: (left + horizon, center + horizon, right + horizon),
+    ),
   ),
 
   // ---- hairlines ---------------------------------------------------
   rule: (
-    length: 100%,
-    stroke: 0.5pt,
+    start: (-7.5pt, 0pt),
+    length: 100% + 15pt,
+    stroke: 0.8pt,
   ),
 
   // ---- links -------------------------------------------------------
@@ -100,8 +112,7 @@
 
   // ---- alignment of single lines -----------------------------------
   align: (
-    header: center,
-    heading: center,
+    heading: left,
   ),
 
   // ---- separators for joined arrays --------------------------------
@@ -195,47 +206,53 @@
   body.pos().join()
 }
 
-// Page head. Named `name-in-header`, not `header`, so it does not shadow
-// Typst's built-in page `header` element.
-#let name-in-header(name) = cv-block(
-  align(theme.align.header, text(size: theme.sizes.name, name)),
-)
-
-// Two-sided contact line: `content-left` sits flush left, `content-right` flush
-// right.
+// Page head on one line: `location` flush left, `name` centred, `contact` flush
+// right. Named `contact-info`, not `header`, so it does not shadow Typst's
+// built-in page `header` element.
 //   #contact-info(
-//     content-left:  ("Country", "City"),
-//     content-right: (link("mailto:…")[email], link("https://…")[LinkedIn]),
+//     name: "Firstname Lastname",
+//     location: ("Country", "City"),
+//     contact: (link("mailto:…")[email], link("https://…")[LinkedIn]),
 //   )
-// NB: the parameters are not called left/right because those names shadow
-// Typst's `left`/`right` alignment constants inside this body.
-#let contact-info(content-left: (), content-right: (), sep: theme.separator.contact) = cv-block(
-  text(size: theme.sizes.contact, grid(
-    ..theme.grid,
-    join-as-text(content-left, sep: sep),
-    join-as-text(content-right, sep: sep),
-  )),
+#let contact-info(
+  location: (),
+  name: none,
+  contact: (),
+  sep: theme.separator.contact,
+) = cv-block(
+  grid(
+    ..theme.grid.contact,
+    text(size: theme.sizes.contact, join-as-text(location, sep: sep)),
+    text(size: theme.sizes.name, if name == none { [] } else { name }),
+    text(size: theme.sizes.contact, join-as-text(contact, sep: sep)),
+  ),
 )
 
 // One job / degree / position. Every field except `position` is optional.
-//   duration:     (ymd(2024, 12), none)                         // "Dec 2024 — Present"
+//   position:     "Senior Rust Engineer"     // left of the header row
+//   company:      "Acme"                     // centred in the header row
+//   dates:        (ymd(2024, 12), none)      // right of the header row
+//   location:     "Berlin, Germany"          // line right below the position
 //   achievements: ("shipped x", "wrote y", ("sub a", "sub b"))
-// Rows are stacked so a wrapped bullet keeps its hanging indent (wrapping a
-// list in a block with explicit `below` misplaces it — Typst quirk).
+// Header row and location are stacked so a wrapped bullet keeps its hanging
+// indent (wrapping a list in a block with explicit `below` misplaces it —
+// Typst quirk).
 #let entry(
   position: none,
   company: none,
+  location: none,
   dates: none,
   achievements: none,
   tech-stack: none,
 ) = {
   let rows = (
     grid(
-      ..theme.grid,
+      ..theme.grid.entry-header,
       bold(position),
+      if company == none { [] } else { bold(company) },
       if dates == none { [] } else { format-duration(dates) },
     ),
-    if company != none { bold(company) },
+    if location != none { bold(location) },
     if achievements != none {
       if type(achievements) == array { bullets(..achievements) } else { achievements }
     },
