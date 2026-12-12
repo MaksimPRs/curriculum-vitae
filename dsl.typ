@@ -252,11 +252,11 @@
       if company == none { [] } else { bold(company) },
       if dates == none { [] } else { format-duration(dates) },
     ),
-    if location != none { bold(location) },
+//    if location != none { bold(location) },
     if achievements != none {
       if type(achievements) == array { bullets(..achievements) } else { achievements }
     },
-    if tech-stack != none { bold("Tech Stack: ") + join-as-text(tech-stack) },
+//    if tech-stack != none { bold("Tech Stack: ") + join-as-text(tech-stack) },
   ).filter(row => row != none) // optional fields that were left out
   cv-block(..theme.entry, stack(spacing: theme.gap.entry, ..rows))
 }
