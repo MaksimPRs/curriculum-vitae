@@ -3,8 +3,8 @@
 #show: dsl.cv-theme
 
 #dsl.contact-info(
-  name: ("Maksim Protasevich"),
-  location: ("Poland"),
+  name: "Maksim Protasevich",
+  location: "Poland",
   contact: (
     link("mailto:bnqc7um7k@mozmail.com")[Email],
     link("https://rebrand.ly/maksim-p-cv")[LinkedIn], // Use short link
@@ -69,9 +69,9 @@
       - Redesigned DB structure for effective data storage and data reads;
       - Accomplished a zero-downtime migration on a schemaless DB named Datastore with 95% of data preservation;
       - All the changes in total resulted in:
-        - Reduced total bills on cloud infrastructure by 66%;
-        - Reduced load on Datastore by 45%;
-        - Let us reduce instance count by 50%;
+        - Reduced total bills on cloud infrastructure by 66%; // $3,600 -> $1,200
+        - Reduced load on Datastore by 45%; // mostly thanks to read ops
+        - Let us reduce instance count by 50%; // from 7-8 instances to 3-4
         - P99 latency reduced from roughly 4s to less than 250ms.
     ],
     tech-stack: ("Java 8", "Spring Framework", "GAE Endpoints", "GAE Datastore", "GAE Memcache", "Cloud Tasks (former Task Queue)", "Swagger", "Elasticsearch", "TestNG", "Mockito"),
@@ -89,7 +89,7 @@
   ),
 )
 
-#pagebreak();
+//#pagebreak();
 
 #dsl.education(
   dsl.entry(
@@ -116,6 +116,6 @@
 )
 
 #dsl.skills(
-  ("Languages & Frameworks", ("Rust", "Tokio", "Java 17-25", "Spring", "JUnit")),
+  ("Relevant Stack", ("Rust", "Tokio", "Java 17-25", "Spring", "JUnit")),
   ("Tools", ("Swagger", "PostgreSQL", "Redis", "Docker", "K8s", "OpenLens", "GCP", "AWS")),
 )
