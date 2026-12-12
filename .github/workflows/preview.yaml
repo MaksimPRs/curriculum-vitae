@@ -1,0 +1,71 @@
+name: CV preview
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: typst-community/setup-typst@v5
+      with:
+          typst-version: "0.15.1"
+    - name: Build site
+      run: |
+        mkdir -p _site
+        typst compile cv.typ _site/Maksim-Protasevich-CV.pdf
+        # Pages needs an index.html at the site root; without it "/" is a 404
+        # even though Maksim-Protasevich-CV.pdf itself is published and served fine.
+        cat > _site/index.html <<'HTML'
+        <!doctype html>
+        <html lang="en">
+        <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Maksim Protasevich — CV</title>
+        <style>
+        html, body { margin: 0; height: 100%; }
+        body { display: flex; flex-direction: column;
+        font: 14px/1.4 system-ui, -apple-system, sans-serif; color: #1f2328; }
+        header { display: flex; gap: 12px; align-items: center;
+        padding: 8px 16px; border-bottom: 1px solid #d0d7de; }
+        header .title { margin-right: auto; font-weight: 600; }
+        a.button { padding: 6px 12px; border: 1px solid #d0d7de; border-radius: 6px;
+        text-decoration: none; color: #0969da; font-weight: 600; }
+        a.button:hover { background: #f6f8fa; }
+        iframe { flex: 1; width: 100%; border: 0; }
+        </style>
+        </head>
+        <body>
+        <header>
+        <span class="title">Maksim Protasevich — CV</span>
+        <a class="button" href="Maksim-Protasevich-CV.pdf" download>Download PDF</a>
+        </header>
+        <iframe src="Maksim-Protasevich-CV.pdf" title="Maksim Protasevich — CV"></iframe>
+        </body>
+        </html>
+        HTML
+    - uses: actions/upload-pages-artifact@v5
+      with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+    - id: deployment
+      uses: actions/deploy-pages@v5
