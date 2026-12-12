@@ -8,7 +8,7 @@
   content-left: ("Poland"),
   content-right: (
     link("mailto:bnqc7um7k@mozmail.com")[Email],
-    link("https://linkedin.com/in/maksim-protasevich-31796356/")[LinkedIn], // Use short link
+    link("https://rebrand.ly/maksim-p-cv")[LinkedIn], // Use short link
   ),
 )
 
@@ -18,7 +18,7 @@
 
 #dsl.experience(
   dsl.entry(
-    position: "Java Software Engineer",
+    position: "Software Engineer",
     company: "Spribe, Remote",
     dates: (dsl.ymd(2022, 12, day: 19), dsl.ymd(2026, 9, day: 17)),
     achievements: [
@@ -30,7 +30,7 @@
     tech-stack: ("Java 17-25", "Spring Boot", "PostgreSQL", "Redis", "Caffeine", "Docker", "OpenLens", "Mockito", "JUnit5", "Instancio"),
   ),
   dsl.entry(
-    position: "Java Software Engineer",
+    position: "Software Engineer",
     company: "Surprise.com, Lviv, Ukraine, Hybrid",
     dates: (dsl.ymd(2021, 12, day: 21), dsl.ymd(2022, 9, day: 12)),
     achievements: [
@@ -41,7 +41,7 @@
     tech-stack: ("Java 17", "Spring Boot", "PostgreSQL", "AWS", "Docker", "OpenLens", "Redis", "Mockito", "JUnit")
   ),
   dsl.entry(
-    position: "Java Software Engineer",
+    position: "Software Engineer",
     company: "ObjectStyle, Minsk, Belarus, Hybrid ",
     dates: (dsl.ymd(2019, 12, day: 1), dsl.ymd(2021, 11, day: 3)),
     achievements: [
@@ -51,7 +51,7 @@
     tech-stack: ("Java 8", "Bootique", "Apache Cayenne", "LinkMove", "Docker", "Bamboo Specs")
   ),
   dsl.entry(
-    position: "Java Software Engineer",
+    position: "Software Engineer",
     company: "Synesis, Minsk, Belarus",
     dates: (dsl.ymd(2017, 8, day: 1), dsl.ymd(2019, 8, day: 1)),
     achievements: [
@@ -67,7 +67,7 @@
     tech-stack: ("Java 8", "Spring Framework", "GAE Endpoints", "GAE Datastore", "GAE Memcache", "Cloud Tasks (former Task Queue)", "Swagger", "Elasticsearch", "TestNG", "Mockito")
   ),
   dsl.entry(
-    position: "Java Software Engineer",
+    position: "Software Engineer",
     company: "ISSoft Solutions (Coherent Solutions), Minsk, Belarus",
     dates: (dsl.ymd(2014, 6, day: 1), dsl.ymd(2017, 4, day: 7)),
     achievements: [

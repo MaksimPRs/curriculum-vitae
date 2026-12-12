@@ -1,0 +1,38 @@
+name: CV preview
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: typst-community/setup-typst@v5
+      with:
+          typst-version: "0.15.1"
+    - run: |
+        mkdir -p _site
+        typst compile cv.typ _site/cv.pdf
+#        optional: one PNG per page, handy for README / social previews
+#        typst compile --format png --ppi 144 cv.typ "_site/cv-{p}.png"
+    - uses: actions/upload-pages-artifact@v5
+      with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
